@@ -1,5 +1,6 @@
 """最简 FunctionCallAgent 示例"""
 
+import os
 from hello_agents.agents import FunctionCallAgent
 from hello_agents.core.llm import HelloAgentsLLM
 from hello_agents.tools.registry import ToolRegistry
@@ -17,7 +18,20 @@ def get_horoscope(sign: str) -> str:
 
 def main() -> None:
     # 需提前配置 OPENAI_API_KEY，或在 HelloAgentsLLM 中传入 api_key/base_url
-    llm = HelloAgentsLLM(model="gpt-4o-mini")
+    # 使用环境变量中的配置，如果没有则使用默认值
+    model = os.getenv("LLM_MODEL_ID", "gpt-4o-mini")
+    api_key = os.getenv("LLM_API_KEY")
+    base_url = os.getenv("LLM_BASE_URL")
+    
+    print(f"使用模型: {model}")
+    print(f"API密钥: {'已配置' if api_key else '未配置'}")
+    print(f"Base URL: {base_url or '默认值'}")
+    
+    llm = HelloAgentsLLM(
+        model=model,
+        api_key=api_key,
+        base_url=base_url
+    )
 
     registry = ToolRegistry()
     registry.register_function(
